@@ -159,3 +159,35 @@ for name in ("Offenkettige D-Glucose","α-D-Glucopyranose","β-D-Glucopyranose",
 assert app._conformer_eligibility(Chem.MolFromSmiles(by_name["S-Ibuprofen"]["smiles"]))[0]
 assert not app._conformer_eligibility(Chem.MolFromSmiles(by_name["Atorvastatin"]["smiles"]))[0]
 print("V0.5 catalogue: all 23 unique SMILES, stereochemistry and eligibility – OK")
+
+# Rehearse the two measurement assignments with the actual application methods.
+from itertools import combinations
+measure=ctx["calculate_geometry_measurement"]
+for name in ("Wasser","Propanal","Aceton"):
+    m=by_name[name]
+    app.input_name.value=name
+    app.input_smiles.value=m["smiles"]
+    with contextlib.redirect_stdout(io.StringIO()):
+        app.load_2d(None)
+        app.make_3d_robust(None)
+        app.optimize_final(None)
+    assert app.mol and app.mol.GetNumConformers()==1
+    assert app.mol_mmff is not None
+    if name=="Wasser":
+        o=next(a.GetIdx() for a in app.mol.GetAtoms() if a.GetSymbol()=="O")
+        h=[a.GetIdx() for a in app.mol.GetAtomWithIdx(o).GetNeighbors()]
+        assert len(h)==2
+        lengths=[measure(app.mol,[o,i],"distance")["value"] for i in h]
+        angle=measure(app.mol,[h[0],o,h[1]],"angle")["value"]
+        assert all(.85<r<1.10 for r in lengths) and 90<angle<120
+        print("Water actual app force-field geometry:",[round(x,4) for x in lengths],round(angle,3))
+    else:
+        bond=next(b for b in app.mol.GetBonds() if b.GetBondType()==Chem.BondType.DOUBLE and
+                  {b.GetBeginAtom().GetSymbol(),b.GetEndAtom().GetSymbol()}=={"C","O"})
+        c,o=sorted([bond.GetBeginAtomIdx(),bond.GetEndAtomIdx()],key=lambda i:app.mol.GetAtomWithIdx(i).GetSymbol())
+        neigh=[a.GetIdx() for a in app.mol.GetAtomWithIdx(c).GetNeighbors()]
+        length=measure(app.mol,[c,o],"distance")["value"]
+        angles=[measure(app.mol,[x,c,y],"angle")["value"] for x,y in combinations(neigh,2)]
+        assert 1.15<length<1.35 and len(angles)==3 and abs(sum(angles)-360)<2
+        print(name,"actual app force-field geometry:",round(length,4),[round(x,3) for x in angles],"sum",round(sum(angles),3))
+print("Both new geometry assignments run through actual app model and measurement callbacks; xTB not exercised in CI.")
