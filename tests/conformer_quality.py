@@ -113,7 +113,7 @@ print("Hexan: energy vs spread selects different ranges:",
 
 notebook=json.loads((root/"MOL_LAB.ipynb").read_text(encoding="utf-8"))
 code="".join(notebook["cells"][1]["source"])
-assert 'try_download("main")' in code
+assert any('try_download("'+b+'")' in code for b in ("main","v0.2.1-werkstatt-vertiefung"))
 assert 'try_download("fix-konformere-postopt-rms")' not in code
 assert "params.pruneRmsThresh = -1.0" in source
 assert "self.conf_sampling = widgets.Dropdown" in source
@@ -135,3 +135,14 @@ assert 'START_NAME = "Cyclohexan"' in launch
 assert 'try_download("main")' in launch
 assert 'try_download("fix-konformere-postopt-rms")' not in launch
 assert 'display-mode: "form"' in launch
+
+# New preset notebooks and neutral S-ibuprofen minimum search.
+for suffix,smiles,name in [["MW009","CCC=O","Propanal"],["MW015","O","Wasser"],["MW027","CC(C)Cc1ccc(cc1)[C@H](C)C(=O)O","S-Ibuprofen"]]:
+    j=json.loads((root/f"MOL_LAB_{suffix}.ipynb").read_text(encoding="utf-8"))
+    src="".join(j["cells"][1]["source"])
+    assert f'START_SMILES = "{smiles}"' in src
+    assert f'START_NAME = "{name}"' in src
+    assert j["cells"][1]["metadata"]["cellView"]=="form"
+    assert any('try_download("'+b+'")' in src for b in ("main","v0.2.1-werkstatt-vertiefung"))
+run("CC(C)Cc1ccc(cc1)[C@H](C)C(=O)O")
+print("Article presets and S-ibuprofen distinct minima – OK")

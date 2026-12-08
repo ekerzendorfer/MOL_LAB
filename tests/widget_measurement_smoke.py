@@ -62,10 +62,10 @@ with contextlib.redirect_stdout(io.StringIO()):
     app=ctx["MoleculeApp"]()
     app.render()
 workshop=ctx["WORKSHOP_EXAMPLES"]
-assert len(workshop)==12
-assert len({x["smiles"] for x in workshop})==12
+assert len(workshop)==23
+assert len({x["smiles"] for x in workshop})==23
 assert all(Chem.MolFromSmiles(x["smiles"]) for x in workshop)
-assert len(app.examples)==17,app.examples.keys()
+assert len(app.examples)==28,app.examples.keys()
 example_smiles=[x["smiles"] for x in app.examples.values()]
 assert len(example_smiles)==len(set(example_smiles))
 assert {x["smiles"] for x in workshop}.issubset(set(example_smiles))
@@ -145,3 +145,17 @@ assert not app.measure_atom_boxes[0].options
 app.clear_geometry_measurement()
 assert "zurückgesetzt" in app.measure_result.value
 print("ipywidgets: Colab-style geometry panel, modes, labels, sources and resets – OK")
+
+# Updated V0.5 catalogue: stereochemical entries and actual conformer limits.
+by_name={x["name"]:x for x in workshop}
+for name,expected in [("D-Alanin","R"),("L-Alanin","S"),("S-Ibuprofen","S")]:
+    m=Chem.MolFromSmiles(by_name[name]["smiles"])
+    assert [c for _,c in Chem.FindMolChiralCenters(m,includeUnassigned=True)]==[expected],name
+for name,expected in [("Maleinsäure","STEREOZ"),("Fumarsäure","STEREOE")]:
+    m=Chem.MolFromSmiles(by_name[name]["smiles"])
+    assert any(str(b.GetStereo())==expected for b in m.GetBonds()),name
+for name in ("Offenkettige D-Glucose","α-D-Glucopyranose","β-D-Glucopyranose","Atorvastatin","Acetazolamid","Aspirin"):
+    assert name in by_name,name
+assert app._conformer_eligibility(Chem.MolFromSmiles(by_name["S-Ibuprofen"]["smiles"]))[0]
+assert not app._conformer_eligibility(Chem.MolFromSmiles(by_name["Atorvastatin"]["smiles"]))[0]
+print("V0.5 catalogue: all 23 unique SMILES, stereochemistry and eligibility – OK")

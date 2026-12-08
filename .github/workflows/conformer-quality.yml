@@ -2,7 +2,7 @@ name: MOL_LAB conformer quality
 
 on:
   push:
-    branches: [main, fix-konformere-postopt-rms]
+    branches: [main, fix-konformere-postopt-rms, v0.2.1-werkstatt-vertiefung]
   workflow_dispatch:
 
 permissions:

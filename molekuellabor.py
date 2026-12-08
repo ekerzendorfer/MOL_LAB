@@ -102,6 +102,61 @@ WORKSHOP_EXAMPLES = [
     "source": "MW-024"
   },
   {
+    "name": "D-Alanin",
+    "smiles": "C[C@@H](N)C(=O)O",
+    "source": "MW-012"
+  },
+  {
+    "name": "L-Alanin",
+    "smiles": "C[C@H](N)C(=O)O",
+    "source": "MW-012"
+  },
+  {
+    "name": "Maleinsäure",
+    "smiles": "O=C(O)/C=C\\C(=O)O",
+    "source": "MW-014"
+  },
+  {
+    "name": "Fumarsäure",
+    "smiles": "O=C(O)/C=C/C(=O)O",
+    "source": "MW-014"
+  },
+  {
+    "name": "Offenkettige D-Glucose",
+    "smiles": "OC[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)C=O",
+    "source": "MW-013"
+  },
+  {
+    "name": "α-D-Glucopyranose",
+    "smiles": "C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O)O)O)O)O",
+    "source": "MW-013"
+  },
+  {
+    "name": "β-D-Glucopyranose",
+    "smiles": "C([C@@H]1[C@H]([C@@H]([C@H]([C@@H](O1)O)O)O)O)O",
+    "source": "MW-013"
+  },
+  {
+    "name": "S-Ibuprofen",
+    "smiles": "CC(C)Cc1ccc(cc1)[C@H](C)C(=O)O",
+    "source": "MW-027"
+  },
+  {
+    "name": "Acetazolamid",
+    "smiles": "CC(=O)Nc1nnc(s1)S(N)(=O)=O",
+    "source": "MW-027"
+  },
+  {
+    "name": "Aspirin",
+    "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+    "source": "MW-027"
+  },
+  {
+    "name": "Atorvastatin",
+    "smiles": "CC(C)C1=C(C(=C(N1CC[C@H](C[C@H](CC(=O)O)O)O)C2=CC=C(C=C2)F)C3=CC=CC=C3)C(=O)NC4=CC=CC=C4",
+    "source": "MW-027"
+  },
+  {
     "name": "Benzol",
     "smiles": "c1ccccc1",
     "source": "Frei"
@@ -112,7 +167,6 @@ WORKSHOP_EXAMPLES = [
     "source": "Frei"
   }
 ]
-
 
 
 
